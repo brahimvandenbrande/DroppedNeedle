@@ -523,6 +523,8 @@ impl PlaylistStore {
     /// than the clicked entry), bounded to 500 rows. Clears `recording_mbid`
     /// and sync columns, marks source songs `'manual'`, and reports waiting
     /// requests the update left orphaned.
+    // The owner, entry identity, album choice and transaction hook form one write.
+    #[allow(clippy::too_many_arguments)]
     pub async fn match_manual_album<F>(
         &self,
         user_id: &str,
