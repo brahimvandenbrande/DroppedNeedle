@@ -398,6 +398,8 @@ impl HeldService {
     /// One page of open entries with their held files, newest first, plus the
     /// total matching open entry count. `entry_id` narrows to one open entry
     /// without loosening the owner/admin visibility guard.
+    // Visibility, filters and cursor describe one held-queue read.
+    #[allow(clippy::too_many_arguments)]
     pub async fn list_page(
         &self,
         viewer: &Viewer,

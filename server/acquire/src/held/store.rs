@@ -437,6 +437,8 @@ impl<'c> HeldRows<'c> {
     /// total number of matching open entries. `entry_id` narrows to one open
     /// entry by primary key (still subject to the owner/admin filters). Reads
     /// up to `limit` rows strictly after `after` (`(created_at, id)`).
+    // Visibility, filters and cursor describe one held-queue read.
+    #[allow(clippy::too_many_arguments)]
     pub fn list_page(
         &self,
         owner: Option<&str>,
