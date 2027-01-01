@@ -241,6 +241,20 @@ const PATH_ID_ROWS: &[(Owned, &str, &str, u16, u16)] = &[
     ),
     (
         Owned::Playlist,
+        "PUT",
+        "/api/v3/playlists/{playlist_id}/tracks/{track_id}/album-match",
+        404,
+        404,
+    ),
+    (
+        Owned::Playlist,
+        "DELETE",
+        "/api/v3/playlists/{playlist_id}/tracks/{track_id}/album-match",
+        404,
+        404,
+    ),
+    (
+        Owned::Playlist,
         "POST",
         "/api/v3/playlists/{playlist_id}/request-missing",
         404,
@@ -1338,6 +1352,11 @@ fn body(method: &str, template: &str, ids: &Ids) -> Option<Value> {
             }
         })),
         ("PUT", "/api/v3/playlists/{playlist_id}") => Some(json!({"name": "Renamed"})),
+        // Ownership precedes album validation. Keep the owner admission off
+        // providers; the successful match journey lives in acquire/spotify_sync.
+        ("PUT", "/api/v3/playlists/{playlist_id}/tracks/{track_id}/album-match") => {
+            Some(json!({"release_group_mbid": "not-an-mbid", "scope": "entry"}))
+        }
         ("POST", "/api/v3/playlists/{playlist_id}/cover") => {
             Some(json!({"content_type": "image/png", "image_base64": OTHER_PNG}))
         }
