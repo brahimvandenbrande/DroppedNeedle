@@ -1,0 +1,60 @@
+name: Fork label contract generation
+
+on:
+  push:
+    branches: ['ci/label-discovery-validation']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: label-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    if: github.repository == 'brahimvandenbrande/DroppedNeedle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: 2
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install build dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y cmake pkg-config libopus-dev ffmpeg
+      - name: Install pinned Rust
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+          shared-key: label-contract
+          save-if: true
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .github/node-version
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install frontend dependencies
+        run: pnpm --dir frontend install --frozen-lockfile
+      - name: Generate the contract from Rust
+        run: make contract-write
+      - uses: actions/upload-artifact@v6
+        with:
+          name: label-api-contract
+          path: |
+            server/openapi/openapi.json
+            frontend/src/lib/api/v3/openapi.d.ts
+          retention-days: 7
+      - name: Test label identities and local holdings
+        run: |
+          cd server
+          cargo test --test catalog reads_catalog::labels_keep_identity_pages_cache_and_exact_holdings
+          cargo test --test catalog reads_catalog::album_page_shows_the_owned_edition_and_where_to_buy
+          cargo test --test catalog reads_ownership
+          cargo test --test server auth_ownership
