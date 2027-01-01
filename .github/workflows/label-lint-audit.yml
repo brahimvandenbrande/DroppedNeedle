@@ -1,0 +1,29 @@
+name: Fork baseline lint audit
+
+on:
+  push:
+    branches: ['ci/label-lint-audit']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clippy:
+    if: github.repository == 'brahimvandenbrande/DroppedNeedle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+          save-if: true
+      # Collect warnings across all crates before the unchanged, strict CI run.
+      - name: Audit all targets
+        working-directory: server
+        run: cargo clippy --workspace --all-targets
+      - name: Audit shipping build
+        working-directory: server
+        run: cargo clippy --workspace --lib --bins
